@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package logproto;
+
+option go_package = "./proto";
+
+enum LogLevel {
+  DEBUG = 0;
+  INFO = 1;
+  WARN = 2;
+  ERROR = 3;
+  FATAL = 4;
+}
+
+message LogEntry {
+  string trace_id = 1;
+  string span_id = 2;
+  string service_name = 3;
+  string host_name = 4;
+  LogLevel level = 5;
+  string message = 6;
+  int64 timestamp = 7;
+  string file = 8;
+  int32 line = 9;
+  map<string, string> metadata = 10;
+}
+
+message StreamLogRequest {
+  LogEntry entry = 1;
+}
+
+message StreamLogResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+service LogCollector {
+  rpc StreamLogs(stream StreamLogRequest) returns (StreamLogResponse);
+  rpc SendLog(LogEntry) returns (StreamLogResponse);
+}
